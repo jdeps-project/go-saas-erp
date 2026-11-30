@@ -1,0 +1,9 @@
+package model
+
+#if($useTypesInForm)
+import "youlai-gin/pkg/types"
+#end
+
+type ${entityName}Form struct {
+#foreach($fieldConfig in $fieldConfigsInForm)	${fieldConfig.goFieldName} ${fieldConfig.goType} `json:"${fieldConfig.fieldName}"#if($fieldConfig.bindingRequired) binding:"required"#end`#if($fieldConfig.fieldComment.trim() != "") // ${fieldConfig.fieldComment}#end
+#end}

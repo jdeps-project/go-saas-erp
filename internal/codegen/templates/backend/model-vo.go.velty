@@ -1,0 +1,9 @@
+package model
+
+#if($useTypesInList)
+import "youlai-gin/pkg/types"
+#end
+
+type ${entityName}PageVO struct {
+#foreach($fieldConfig in $fieldConfigsInList)	${fieldConfig.goFieldName} ${fieldConfig.goType} `json:"${fieldConfig.fieldName}"`#if($fieldConfig.fieldComment.trim() != "") // ${fieldConfig.fieldComment}#end
+#end}

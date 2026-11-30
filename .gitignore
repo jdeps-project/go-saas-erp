@@ -1,0 +1,43 @@
+# Go build artifacts
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go modules / dependencies cache
+vendor/
+
+# IDE / editor
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+
+# Logs & temp files
+logs/
+*.log
+*.tmp
+.tmp/
+*.bak
+
+# OS-specific
+Thumbs.db
+.DS_Store
+
+# Local config & secrets
+.env
+.env.*
+configs/local*.yaml
+configs/local*.yml
+configs/local*.json
+
+# Coverage & profiling
+coverage.out
+*.cover
+profile.out
+*.pprof

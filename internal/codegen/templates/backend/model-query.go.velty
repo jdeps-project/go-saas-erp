@@ -1,0 +1,11 @@
+package model
+
+import (
+	"youlai-gin/pkg/model"
+#if($useTypesInQuery)	"youlai-gin/pkg/types"
+#end)
+
+type ${entityName}Query struct {
+	model.BaseQuery
+#foreach($fieldConfig in $fieldConfigsInQuery)	${fieldConfig.goFieldName} ${fieldConfig.queryGoType} `form:"${fieldConfig.fieldName}"`#if($fieldConfig.fieldComment.trim() != "") // ${fieldConfig.fieldComment}#end
+#end}

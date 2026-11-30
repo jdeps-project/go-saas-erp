@@ -1,0 +1,13 @@
+package model
+
+#if($useTypesInEntity)
+import "youlai-gin/pkg/types"
+#end
+
+type ${entityName} struct {
+#foreach($fieldConfig in $fieldConfigs)	${fieldConfig.goFieldName} ${fieldConfig.goType} `gorm:"${fieldConfig.gormTag}" json:"${fieldConfig.jsonTag}"`#if($fieldConfig.fieldComment.trim() != "") // ${fieldConfig.fieldComment}#end
+#end}
+
+func (${entityName}) TableName() string {
+	return "${tableName}"
+}

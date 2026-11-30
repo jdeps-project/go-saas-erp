@@ -1,0 +1,1446 @@
+definitions:
+  common.Result:
+    properties:
+      code:
+        type: string
+      data: {}
+      msg:
+        type: string
+    type: object
+  model.KeyValue:
+    properties:
+      key:
+        type: string
+      value:
+        type: string
+    type: object
+  model.LoginRequest:
+    properties:
+      captchaCode:
+        description: 验证码
+        example: "1234"
+        type: string
+      captchaId:
+        description: 验证码缓存 ID
+        example: captcha_id_123
+        type: string
+      password:
+        description: 密码
+        example: "123456"
+        type: string
+      username:
+        description: 用户名
+        example: admin
+        type: string
+    required:
+    - captchaCode
+    - captchaId
+    - password
+    - username
+    type: object
+  model.MenuAiFillForm:
+    properties:
+      name:
+        description: 菜单名称
+        type: string
+      parentId:
+        description: 上级菜单ID，用于参考同级菜单的命名风格
+        type: integer
+      type:
+        description: 类型(C目录/M菜单/E外链/B按钮)
+        type: string
+    required:
+    - name
+    type: object
+  model.MenuForm:
+    properties:
+      buttonPermPrefix:
+        description: 按钮权限标识前缀，如 sys:user
+        type: string
+      component:
+        description: 前端组件
+        type: string
+      externalUrl:
+        description: 外链地址
+        type: string
+      generateCrudButtons:
+        description: 新增页面菜单时是否生成增删改查按钮
+        type: boolean
+      icon:
+        description: 图标
+        type: string
+      id:
+        description: 主键
+        type: integer
+      keepAlive:
+        description: 页面缓存(0/1)
+        type: integer
+      name:
+        description: 名称
+        type: string
+      params:
+        description: 路由参数
+        items:
+          $ref: '#/definitions/model.KeyValue'
+        type: array
+      parentId:
+        description: 父级ID
+        type: integer
+      perm:
+        description: 权限标识
+        type: string
+      redirect:
+        description: 重定向
+        type: string
+      routeName:
+        description: 路由名称
+        type: string
+      routePath:
+        description: 路由路径
+        type: string
+      sort:
+        description: 排序
+        type: integer
+      type:
+        description: 类型(C目录/M菜单/E外链/B按钮)
+        enum:
+        - C
+        - M
+        - B
+        - E
+        type: string
+      visible:
+        description: 是否可见(0/1)
+        enum:
+        - 0
+        - 1
+        type: integer
+    required:
+    - name
+    - type
+    type: object
+  model.QrCodeTicketForm:
+    properties:
+      ticket:
+        description: 票据号
+        type: string
+    required:
+    - ticket
+    type: object
+  model.RoleForm:
+    properties:
+      code:
+        description: 编码
+        type: string
+      dataScope:
+        description: 数据权限范围
+        enum:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: integer
+      deptIds:
+        description: 部门ID列表（关联关系，非表字段）
+        items:
+          type: integer
+        type: array
+      id:
+        description: 主键
+        type: integer
+      name:
+        description: 名称
+        type: string
+      sort:
+        description: 排序
+        type: integer
+      status:
+        description: 状态(1启用0禁用)
+        enum:
+        - 0
+        - 1
+        type: integer
+    required:
+    - code
+    - name
+    type: object
+  model.SmsLoginRequest:
+    properties:
+      code:
+        description: 验证码
+        example: "1234"
+        type: string
+      mobile:
+        description: 手机号
+        example: "18888888888"
+        type: string
+    required:
+    - code
+    - mobile
+    type: object
+  model.WxMaBindMobileRequest:
+    properties:
+      mobile:
+        description: 手机号
+        example: "18888888888"
+        type: string
+      openId:
+        description: 微信openid
+        example: xxx
+        type: string
+      smsCode:
+        description: 短信验证码
+        example: "1234"
+        type: string
+    required:
+    - mobile
+    - openId
+    - smsCode
+    type: object
+  model.WxMaPhoneLoginRequest:
+    properties:
+      loginCode:
+        description: 微信登录code
+        example: xxx
+        type: string
+      phoneCode:
+        description: 微信手机号code
+        example: xxx
+        type: string
+    required:
+    - loginCode
+    - phoneCode
+    type: object
+  model.WxMaSilentLoginRequest:
+    properties:
+      code:
+        description: 微信登录code
+        example: xxx
+        type: string
+    required:
+    - code
+    type: object
+  service.UploadResult:
+    properties:
+      name:
+        description: 原始文件名
+        type: string
+      path:
+        description: 存储路径
+        type: string
+      size:
+        description: 文件大小
+        type: integer
+      url:
+        description: 访问URL
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /api/v1/auth/captcha:
+    get:
+      description: 获取图形验证码
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: code/msg/data，data 为 CaptchaVO
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 获取验证码
+      tags:
+      - 01.认证中心
+  /api/v1/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: 用户名密码登录，返回访问令牌和刷新令牌
+      parameters:
+      - description: 登录信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: code/msg/data，data 为 AuthenticationToken
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 账号密码登录
+      tags:
+      - 01.认证中心
+  /api/v1/auth/logout:
+    delete:
+      consumes:
+      - application/json
+      description: 使当前访问令牌失效
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: code/msg
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - Bearer: []
+      summary: 退出登录
+      tags:
+      - 01.认证中心
+  /api/v1/auth/qr-code/cancel:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 票据号
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.QrCodeTicketForm'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: data 为 QrCodeStatusVO
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - Bearer: []
+      summary: APP 取消登录
+      tags:
+      - 02.扫码登录
+  /api/v1/auth/qr-code/confirm:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 票据号
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.QrCodeTicketForm'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: data 为 QrCodeStatusVO
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - Bearer: []
+      summary: APP 确认登录
+      tags:
+      - 02.扫码登录
+  /api/v1/auth/qr-code/generate:
+    post:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: data 为 QrCodeGenerateVO
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 生成扫码登录票据
+      tags:
+      - 02.扫码登录
+  /api/v1/auth/qr-code/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 票据号
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.QrCodeTicketForm'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: data 为 AuthenticationToken
+          schema:
+            additionalProperties: true
+            type: object
+      summary: PC 端换取会话令牌
+      tags:
+      - 02.扫码登录
+  /api/v1/auth/qr-code/scan:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 票据号
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.QrCodeTicketForm'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: data 为 QrCodeStatusVO
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - Bearer: []
+      summary: APP 标记已扫码
+      tags:
+      - 02.扫码登录
+  /api/v1/auth/qr-code/status:
+    get:
+      parameters:
+      - description: 票据号
+        in: query
+        name: ticket
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: data 为 QrCodeStatusVO
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 查询扫码状态
+      tags:
+      - 02.扫码登录
+  /api/v1/auth/refresh-token:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: 使用刷新令牌获取新的访问令牌
+      parameters:
+      - description: 刷新令牌
+        in: formData
+        name: refreshToken
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: code/msg/data，data 为 AuthenticationToken
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 刷新令牌
+      tags:
+      - 01.认证中心
+  /api/v1/auth/sms/code:
+    post:
+      consumes:
+      - application/json
+      description: 发送短信验证码到指定手机号
+      parameters:
+      - description: 手机号信息 {\
+        in: body
+        name: body
+        required: true
+        schema:
+          additionalProperties:
+            type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: code/msg
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 发送登录短信验证码
+      tags:
+      - 01.认证中心
+  /api/v1/auth/sms/login:
+    post:
+      consumes:
+      - application/json
+      description: 使用手机号和短信验证码登录
+      parameters:
+      - description: 短信登录信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.SmsLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: code/msg/data，data 为 AuthenticationToken
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 短信验证码登录
+      tags:
+      - 01.认证中心
+  /api/v1/auth/wxma/bind-mobile:
+    post:
+      consumes:
+      - application/json
+      description: 微信小程序绑定手机号
+      parameters:
+      - description: 绑定信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.WxMaBindMobileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: code/msg/data
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 绑定手机号
+      tags:
+      - 12.微信小程序认证
+  /api/v1/auth/wxma/phone-login:
+    post:
+      consumes:
+      - application/json
+      description: 微信小程序手机号快捷登录
+      parameters:
+      - description: 登录信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.WxMaPhoneLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: code/msg/data
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 手机号快捷登录
+      tags:
+      - 12.微信小程序认证
+  /api/v1/auth/wxma/silent-login:
+    post:
+      consumes:
+      - application/json
+      description: 微信小程序静默登录
+      parameters:
+      - description: 登录信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.WxMaSilentLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: code/msg/data
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 静默登录
+      tags:
+      - 12.微信小程序认证
+  /api/v1/codegen/{tableName}/ai-config:
+    post:
+      parameters:
+      - description: 表名
+        in: path
+        name: tableName
+        required: true
+        type: string
+      responses: {}
+      summary: AI 填充生成配置
+      tags:
+      - 11.代码生成
+  /api/v1/codegen/{tableName}/config:
+    delete:
+      parameters:
+      - description: 表名
+        in: path
+        name: tableName
+        required: true
+        type: string
+      responses: {}
+      summary: 删除生成配置
+      tags:
+      - 11.代码生成
+    get:
+      parameters:
+      - description: 表名
+        in: path
+        name: tableName
+        required: true
+        type: string
+      responses: {}
+      summary: 获取生成配置
+      tags:
+      - 11.代码生成
+    post:
+      parameters:
+      - description: 表名
+        in: path
+        name: tableName
+        required: true
+        type: string
+      responses: {}
+      summary: 保存生成配置
+      tags:
+      - 11.代码生成
+  /api/v1/codegen/{tableName}/download:
+    get:
+      parameters:
+      - description: 表名（可逗号分隔）
+        in: path
+        name: tableName
+        required: true
+        type: string
+      responses: {}
+      summary: 下载代码
+      tags:
+      - 11.代码生成
+  /api/v1/codegen/{tableName}/preview:
+    get:
+      parameters:
+      - description: 表名
+        in: path
+        name: tableName
+        required: true
+        type: string
+      responses: {}
+      summary: 预览代码
+      tags:
+      - 11.代码生成
+  /api/v1/codegen/table:
+    get:
+      responses: {}
+      summary: 数据表分页
+      tags:
+      - 11.代码生成
+  /api/v1/configs:
+    get:
+      responses: {}
+      summary: 配置分页
+      tags:
+      - 07.系统配置
+    post:
+      responses: {}
+      summary: 新增配置
+      tags:
+      - 07.系统配置
+  /api/v1/configs/{id}:
+    get:
+      parameters:
+      - description: 配置ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses: {}
+      summary: 配置详情
+      tags:
+      - 07.系统配置
+    put:
+      parameters:
+      - description: 配置ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses: {}
+      summary: 更新配置
+      tags:
+      - 07.系统配置
+  /api/v1/configs/{id}/form:
+    get:
+      parameters:
+      - description: 配置ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses: {}
+      summary: 配置表单
+      tags:
+      - 07.系统配置
+  /api/v1/configs/{ids}:
+    delete:
+      parameters:
+      - description: 配置ID列表
+        in: path
+        name: ids
+        required: true
+        type: string
+      responses: {}
+      summary: 删除配置
+      tags:
+      - 07.系统配置
+  /api/v1/configs/refresh:
+    post:
+      responses: {}
+      summary: 刷新全部配置缓存
+      tags:
+      - 07.系统配置
+  /api/v1/files:
+    delete:
+      parameters:
+      - description: 文件路径
+        in: query
+        name: path
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/common.Result'
+      summary: 删除文件
+      tags:
+      - 10.文件接口
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: 文件
+        in: formData
+        name: file
+        required: true
+        type: file
+      - description: 存储路径前缀
+        in: formData
+        name: path
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/common.Result'
+            - properties:
+                data:
+                  $ref: '#/definitions/service.UploadResult'
+              type: object
+      summary: 文件上传
+      tags:
+      - 10.文件接口
+  /api/v1/forms:
+    get:
+      responses: {}
+      summary: 表单分页列表
+      tags:
+      - 12.动态表单
+    post:
+      responses: {}
+      summary: 新增表单
+      tags:
+      - 12.动态表单
+  /api/v1/forms/{formKey}/data:
+    get:
+      responses: {}
+      summary: 表单数据分页
+      tags:
+      - 12.动态表单
+    post:
+      responses: {}
+      summary: 提交表单数据
+      tags:
+      - 12.动态表单
+  /api/v1/forms/{formKey}/data/{dataId}:
+    get:
+      responses: {}
+      summary: 表单数据详情
+      tags:
+      - 12.动态表单
+  /api/v1/forms/{formKey}/data/{ids}:
+    delete:
+      responses: {}
+      summary: 删除表单数据
+      tags:
+      - 12.动态表单
+  /api/v1/forms/{formKey}/render:
+    get:
+      responses: {}
+      summary: 表单渲染规则
+      tags:
+      - 12.动态表单
+  /api/v1/forms/{id}:
+    put:
+      responses: {}
+      summary: 修改表单
+      tags:
+      - 12.动态表单
+  /api/v1/forms/{id}/disable:
+    put:
+      responses: {}
+      summary: 停用表单
+      tags:
+      - 12.动态表单
+  /api/v1/forms/{id}/form:
+    get:
+      responses: {}
+      summary: 表单设计数据
+      tags:
+      - 12.动态表单
+  /api/v1/forms/{id}/menu:
+    get:
+      responses: {}
+      summary: 表单访问菜单回显
+      tags:
+      - 12.动态表单
+    post:
+      responses: {}
+      summary: 生成表单访问菜单
+      tags:
+      - 12.动态表单
+  /api/v1/forms/{id}/publish:
+    put:
+      responses: {}
+      summary: 发布表单
+      tags:
+      - 12.动态表单
+  /api/v1/forms/{ids}:
+    delete:
+      responses: {}
+      summary: 删除表单
+      tags:
+      - 12.动态表单
+  /api/v1/forms/ai-generate:
+    post:
+      responses: {}
+      summary: AI 生成表单规则
+      tags:
+      - 12.动态表单
+  /api/v1/forms/options:
+    get:
+      responses: {}
+      summary: 审批表单下拉选项
+      tags:
+      - 12.动态表单
+  /api/v1/forms/public/{formKey}/data:
+    post:
+      responses: {}
+      summary: 公开表单提交
+      tags:
+      - 12.动态表单
+  /api/v1/forms/public/{formKey}/render:
+    get:
+      responses: {}
+      summary: 公开表单渲染规则
+      tags:
+      - 12.动态表单
+  /api/v1/logs:
+    get:
+      responses: {}
+      summary: 日志分页
+      tags:
+      - 09.日志接口
+  /api/v1/logs/analytics/overview:
+    get:
+      responses: {}
+      summary: 访问统计概览
+      tags:
+      - 09.日志接口
+  /api/v1/logs/analytics/trend:
+    get:
+      responses: {}
+      summary: 访问趋势
+      tags:
+      - 09.日志接口
+  /api/v1/menus:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 菜单列表
+      tags:
+      - 04.菜单接口
+    post:
+      parameters:
+      - description: 菜单信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.MenuForm'
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 新增菜单
+      tags:
+      - 04.菜单接口
+  /api/v1/menus/{id}:
+    delete:
+      parameters:
+      - description: 菜单ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 删除菜单
+      tags:
+      - 04.菜单接口
+    put:
+      parameters:
+      - description: 菜单ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 菜单信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.MenuForm'
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 更新菜单
+      tags:
+      - 04.菜单接口
+  /api/v1/menus/{id}/form:
+    get:
+      parameters:
+      - description: 菜单ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 获取菜单表单数据
+      tags:
+      - 04.菜单接口
+  /api/v1/menus/ai-fill:
+    post:
+      parameters:
+      - description: 菜单信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.MenuAiFillForm'
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: AI 推断菜单的访问路径与权限标识
+      tags:
+      - 04.菜单接口
+  /api/v1/menus/options:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 菜单下拉列表
+      tags:
+      - 04.菜单接口
+  /api/v1/menus/routes:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 获取当前用户路由
+      tags:
+      - 04.菜单接口
+  /api/v1/notices:
+    get:
+      responses: {}
+      summary: 通知公告分页
+      tags:
+      - 08.通知公告
+    post:
+      responses: {}
+      summary: 新增通知公告
+      tags:
+      - 08.通知公告
+  /api/v1/notices/{id}:
+    put:
+      parameters:
+      - description: 公告ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses: {}
+      summary: 修改通知公告
+      tags:
+      - 08.通知公告
+  /api/v1/notices/{id}/detail:
+    get:
+      parameters:
+      - description: 公告ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses: {}
+      summary: 通知公告详情
+      tags:
+      - 08.通知公告
+  /api/v1/notices/{id}/form:
+    get:
+      parameters:
+      - description: 公告ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses: {}
+      summary: 通知公告表单
+      tags:
+      - 08.通知公告
+  /api/v1/notices/{id}/publish:
+    put:
+      parameters:
+      - description: 公告ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses: {}
+      summary: 发布通知公告
+      tags:
+      - 08.通知公告
+  /api/v1/notices/{id}/revoke:
+    put:
+      parameters:
+      - description: 公告ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses: {}
+      summary: 撤回通知公告
+      tags:
+      - 08.通知公告
+  /api/v1/notices/{ids}:
+    delete:
+      parameters:
+      - description: 公告ID列表
+        in: path
+        name: ids
+        required: true
+        type: string
+      responses: {}
+      summary: 删除通知公告
+      tags:
+      - 08.通知公告
+  /api/v1/notices/my:
+    get:
+      responses: {}
+      summary: 我的通知公告
+      tags:
+      - 08.通知公告
+  /api/v1/notices/read-all:
+    put:
+      responses: {}
+      summary: 通知全部已读
+      tags:
+      - 08.通知公告
+  /api/v1/realtime/presence:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/common.Result'
+      summary: 查询在线状态
+      tags:
+      - 13.实时推送
+  /api/v1/realtime/tickets:
+    post:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/common.Result'
+      summary: 签发实时连接票据
+      tags:
+      - 13.实时推送
+  /api/v1/roles:
+    get:
+      parameters:
+      - description: 页码
+        in: query
+        name: pageNum
+        type: integer
+      - description: 每页数量
+        in: query
+        name: pageSize
+        type: integer
+      - description: 关键字
+        in: query
+        name: keywords
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 角色分页列表
+      tags:
+      - 03.角色接口
+    post:
+      parameters:
+      - description: 角色信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.RoleForm'
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 新增角色
+      tags:
+      - 03.角色接口
+  /api/v1/roles/{id}:
+    delete:
+      parameters:
+      - description: 角色ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 删除角色
+      tags:
+      - 03.角色接口
+    put:
+      parameters:
+      - description: 角色ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 角色信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.RoleForm'
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 更新角色
+      tags:
+      - 03.角色接口
+  /api/v1/roles/{id}/dept-ids:
+    get:
+      parameters:
+      - description: 角色ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 获取角色自定义部门ID列表
+      tags:
+      - 03.角色接口
+  /api/v1/roles/{id}/form:
+    get:
+      parameters:
+      - description: 角色ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 获取角色表单数据
+      tags:
+      - 03.角色接口
+  /api/v1/roles/{id}/menu-ids:
+    get:
+      parameters:
+      - description: 角色ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 获取角色菜单ID列表
+      tags:
+      - 03.角色接口
+  /api/v1/roles/{id}/menus:
+    put:
+      parameters:
+      - description: 角色ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 菜单ID列表
+        in: body
+        name: body
+        required: true
+        schema:
+          items:
+            type: integer
+          type: array
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 分配菜单权限
+      tags:
+      - 03.角色接口
+  /api/v1/roles/code-options:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 角色编码下拉列表
+      tags:
+      - 03.角色接口
+  /api/v1/roles/options:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 角色下拉列表
+      tags:
+      - 03.角色接口
+  /api/v1/users:
+    get:
+      responses: {}
+      summary: 用户分页列表
+      tags:
+      - 02.用户接口
+    post:
+      responses: {}
+      summary: 保存用户
+      tags:
+      - 02.用户接口
+  /api/v1/users/{ids}:
+    delete:
+      parameters:
+      - description: 用户ID列表
+        in: path
+        name: ids
+        required: true
+        type: string
+      responses: {}
+      summary: 删除用户
+      tags:
+      - 02.用户接口
+  /api/v1/users/{userId}:
+    put:
+      parameters:
+      - description: 用户ID
+        in: path
+        name: userId
+        required: true
+        type: integer
+      responses: {}
+      summary: 更新用户
+      tags:
+      - 02.用户接口
+  /api/v1/users/{userId}/form:
+    get:
+      parameters:
+      - description: 用户ID
+        in: path
+        name: userId
+        required: true
+        type: integer
+      responses: {}
+      summary: 获取用户表单
+      tags:
+      - 02.用户接口
+  /api/v1/users/{userId}/password/reset:
+    put:
+      parameters:
+      - description: 用户ID
+        in: path
+        name: userId
+        required: true
+        type: integer
+      responses: {}
+      summary: 重置用户密码
+      tags:
+      - 02.用户接口
+  /api/v1/users/{userId}/status:
+    patch:
+      parameters:
+      - description: 用户ID
+        in: path
+        name: userId
+        required: true
+        type: integer
+      responses: {}
+      summary: 修改用户状态
+      tags:
+      - 02.用户接口
+  /api/v1/users/email:
+    delete:
+      responses: {}
+      summary: 解绑邮箱
+      tags:
+      - 02.用户接口
+    put:
+      responses: {}
+      summary: 绑定或更换邮箱
+      tags:
+      - 02.用户接口
+  /api/v1/users/email/code:
+    post:
+      responses: {}
+      summary: 发送邮箱验证码
+      tags:
+      - 02.用户接口
+  /api/v1/users/export:
+    get:
+      responses: {}
+      summary: 导出用户
+      tags:
+      - 02.用户接口
+  /api/v1/users/import:
+    post:
+      responses: {}
+      summary: 导入用户
+      tags:
+      - 02.用户接口
+  /api/v1/users/me:
+    get:
+      responses: {}
+      summary: 当前登录用户
+      tags:
+      - 02.用户接口
+  /api/v1/users/mobile:
+    delete:
+      responses: {}
+      summary: 解绑手机号
+      tags:
+      - 02.用户接口
+    put:
+      responses: {}
+      summary: 绑定或更换手机号
+      tags:
+      - 02.用户接口
+  /api/v1/users/mobile/code:
+    post:
+      responses: {}
+      summary: 发送手机号验证码
+      tags:
+      - 02.用户接口
+  /api/v1/users/options:
+    get:
+      responses: {}
+      summary: 用户下拉选项
+      tags:
+      - 02.用户接口
+  /api/v1/users/password:
+    put:
+      responses: {}
+      summary: 修改当前用户密码
+      tags:
+      - 02.用户接口
+  /api/v1/users/profile:
+    get:
+      responses: {}
+      summary: 个人中心信息
+      tags:
+      - 02.用户接口
+    put:
+      responses: {}
+      summary: 更新个人中心信息
+      tags:
+      - 02.用户接口
+  /api/v1/users/template:
+    get:
+      responses: {}
+      summary: 下载用户导入模板
+      tags:
+      - 02.用户接口
+swagger: "2.0"
